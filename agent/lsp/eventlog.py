@@ -100,6 +100,15 @@ def log_server_unavailable(server_id: str, binary_or_pkg: str) -> None:
     )
 
 
+def log_probe_failed(server_id: str, exc: BaseException) -> None:
+    """Looking for the server's command raised.  WARNING once per server, DEBUG thereafter."""
+    _emit_once(
+        _announced_unavailable, (server_id, "probe"), server_id, logging.WARNING,
+        f"could not look for the server command ({type(exc).__name__}: {exc}); no LSP check from this server",
+        "server command lookup still failing",
+    )
+
+
 def log_timeout(server_id: str, file_path: str, kind: str = "diagnostics") -> None:
     """A request to the server timed out.  WARNING every time."""
     _emit(server_id, logging.WARNING, f"{kind} timed out for {_short_path(file_path)}")
